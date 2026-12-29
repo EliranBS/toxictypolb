@@ -25,6 +25,21 @@ This repository includes a multi-stage `Dockerfile`:
 2. A lightweight Java 8 runtime stage copies only the generated jar and `entrypoint.sh`.
 3. The runtime image exposes port `8080` and starts the app with `exec java -jar /app/app.jar`.
 
+### JVM options and application arguments
+
+The [entrypoint](entrypoint.sh) places `JAVA_OPTS` before `-jar` and
+forwards arguments after the image name to Spring Boot. For example,
+`-e JAVA_OPTS=-Xmx256m` before the image name limits the Java heap, while
+`--server.port=8081` after it changes the application port.
+
+The resulting Java command inside the container would be
+
+```text
+java -Xmx256m -jar /app/app.jar --server.port=8081
+```
+
+The heap limit covers only part of the JVM's memory use.
+
 ### Local Docker testing
 
 Build the Docker image:
